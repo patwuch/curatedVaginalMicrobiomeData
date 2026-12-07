@@ -1,4 +1,4 @@
 library(testthat)
-library(revnite)
+library(curatedVaginal16SMicrobiomeData)
 
-test_check("revnite")
+test_check("curatedVaginal16SMicrobiomeData")

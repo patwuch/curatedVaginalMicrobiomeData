@@ -7,12 +7,12 @@
 ## Moving between phases changes configuration (or one default below),
 ## never the user-facing functions in accessors.R.
 
-#' Where does revnite get its data from?
+#' Where does curatedVaginal16SMicrobiomeData get its data from?
 #'
 #' The data source is chosen in this order:
-#' 1. If a local data folder is set via `options(revnite.data_dir = ...)` or
-#'    the `REVNITE_DATA_DIR` environment variable, files are read from there.
-#' 2. Otherwise `getOption("revnite.backend", "url")` decides between
+#' 1. If a local data folder is set via `options(curatedVaginal16SMicrobiomeData.data_dir = ...)` or
+#'    the `CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR` environment variable, files are read from there.
+#' 2. Otherwise `getOption("curatedVaginal16SMicrobiomeData.backend", "url")` decides between
 #'    `"url"` (download from the location in `metadata.csv`, e.g. Zenodo, and
 #'    cache with BiocFileCache) and `"hub"` (Bioconductor ExperimentHub).
 #'
@@ -23,12 +23,12 @@
 dataBackend <- function() {
     if (nzchar(.local_dir()))
         return("local")
-    backend <- getOption("revnite.backend", "url")
+    backend <- getOption("curatedVaginal16SMicrobiomeData.backend", "url")
     match.arg(backend, c("url", "hub"))
 }
 
 .local_dir <- function() {
-    getOption("revnite.data_dir", Sys.getenv("REVNITE_DATA_DIR", ""))
+    getOption("curatedVaginal16SMicrobiomeData.data_dir", Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", ""))
 }
 
 ## Fetch one resource (a one-row metadata data.frame) and return the R object.
@@ -45,7 +45,7 @@ dataBackend <- function() {
     if (!file.exists(path))
         stop("'", basename(path), "' not found in local data folder '",
              .local_dir(), "'. Run inst/scripts/make-data.R, or unset ",
-             "REVNITE_DATA_DIR to download instead.", call. = FALSE)
+             "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR to download instead.", call. = FALSE)
     path
 }
 
@@ -53,10 +53,10 @@ dataBackend <- function() {
     url <- paste0(record$Location_Prefix, record$RDataPath)
     if (grepl("XXXXXXX", url, fixed = TRUE))
         stop("resource '", record$Title, "' is not published yet ",
-             "(placeholder URL in metadata.csv). Set REVNITE_DATA_DIR ",
+             "(placeholder URL in metadata.csv). Set CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR ",
              "to a local copy of the data.", call. = FALSE)
     bfc <- BiocFileCache::BiocFileCache(
-        cache = tools::R_user_dir("revnite", which = "cache"), ask = FALSE)
+        cache = tools::R_user_dir("curatedVaginal16SMicrobiomeData", which = "cache"), ask = FALSE)
     path <- BiocFileCache::bfcrpath(bfc, url)
     .check_md5(path, record)
     path
@@ -89,7 +89,7 @@ dataBackend <- function() {
         !requireNamespace("AnnotationHub", quietly = TRUE))
         stop("install ExperimentHub to use the 'hub' backend", call. = FALSE)
     eh <- ExperimentHub::ExperimentHub()
-    hits <- AnnotationHub::query(eh, c("revnite", record$Title))
+    hits <- AnnotationHub::query(eh, c("curatedVaginal16SMicrobiomeData", record$Title))
     hits <- hits[hits$title == record$Title]
     if (length(hits) != 1L)
         stop("resource '", record$Title, "' not found in ExperimentHub",
