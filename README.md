@@ -14,16 +14,16 @@ users call**.
 
 curatedVaginal16SMicrobiomeData is split across three repositories. Data are built in one place and
 published once. Both clients download the same release, so R and QIIME 2
-users get the same cohorts, IDs and columns.
+users get the same studies, IDs and columns.
 
 | repo | role | contains | released to |
 |---|---|---|---|
-| `curatedVaginal16SMicrobiomeData-data` (private for now) | **Build**: the only place data are made | registry (`studies.tsv`) and schema (dictionaries, `schema_version`); ingest and validation of cohort deliveries; TreeSE and `.qza` builds; TreeSE ↔ QIIME 2 consistency test; Zenodo upload; catalogue | Zenodo (data records + catalogue) |
-| `curatedVaginal16SMicrobiomeData` (public) | **R client**: Bioconductor package | find, download, cache and checksum published TreeSEs; filter and merge cohorts; vignettes | Bioconductor (later ExperimentHub) |
+| `curatedVaginal16SMicrobiomeData-data` (private for now) | **Build**: the only place data are made | registry (`studies.tsv`) and schema (dictionaries, `schema_version`); ingest and validation of study deliveries; TreeSE and `.qza` builds; TreeSE ↔ QIIME 2 consistency test; Zenodo upload; catalogue | Zenodo (data records + catalogue) |
+| `curatedVaginal16SMicrobiomeData` (public) | **R client**: Bioconductor package | find, download, cache and checksum published TreeSEs; filter and merge studies; vignettes | Bioconductor (later ExperimentHub) |
 | `q2-curated-vaginal-16s-microbiome-data` (private for now) | **QIIME 2 client**: plugin | the same, as QIIME 2 actions returning artifacts | GitHub + QIIME 2 Library |
 
 ```
-cohort deliveries (reads bundle + metadata TSV)
+study deliveries (reads bundle + metadata TSV)
         │
         ▼
 curatedVaginal16SMicrobiomeData-data
@@ -48,7 +48,7 @@ Rules:
   with any catalogue whose `catalogue_format_version` it supports.
 - **Versions are independent**: data release, schema, catalogue format, R
   package and plugin (see `curatedVaginal16SMicrobiomeData-data/docs/conventions.md` §2).
-- **No data in git**: no cohort data or raw reads are committed to any of the
+- **No data in git**: no study data or raw reads are committed to any of the
   three repos, apart from tiny synthetic test fixtures.
 
 ## Layout
