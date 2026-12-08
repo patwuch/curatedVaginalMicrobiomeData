@@ -17,10 +17,11 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 # Overview
 
-`curatedVaginal16SMicrobiomeData` provides processed datasets as standard Bioconductor objects.
-The package itself is small: it holds documentation, a manifest of the
-available resources, and a tiny example. The full resources are downloaded
-the first time you ask for them and cached locally after that.
+`curatedVaginal16SMicrobiomeData` provides processed datasets as standard
+Bioconductor objects. The package itself is small: it holds documentation,
+a manifest of the available resources, and a tiny example. The full
+resources are downloaded the first time you ask for them and cached locally
+after that.
 
 # Installation
 
@@ -70,7 +71,8 @@ and nothing will be downloaded:
 
 ```{r local, eval = FALSE}
 options(curatedVaginal16SMicrobiomeData.data_dir = "~/path/to/processed")
-# or, outside R: export CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR=~/path/to/processed
+# or, outside R:
+#   export CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR=~/path/to/processed
 ```
 
 # Reproducibility

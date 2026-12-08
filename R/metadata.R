@@ -11,8 +11,8 @@
 #' md <- resourceMetadata()
 #' md[, c("Title", "RDataClass", "RDataPath")]
 resourceMetadata <- function() {
-    fl <- system.file("extdata", "metadata.csv", package = "curatedVaginal16SMicrobiomeData",
-                      mustWork = TRUE)
+    fl <- system.file("extdata", "metadata.csv",
+        package = "curatedVaginal16SMicrobiomeData", mustWork = TRUE)
     utils::read.csv(fl, stringsAsFactors = FALSE)
 }
 
@@ -32,6 +32,6 @@ listResources <- function() {
     hit <- md[md$Title == title, , drop = FALSE]
     if (nrow(hit) != 1L)
         stop("unknown resource '", title, "'. Available: ",
-             paste(md$Title, collapse = ", "), call. = FALSE)
+            paste(md$Title, collapse = ", "), call. = FALSE)
     hit
 }

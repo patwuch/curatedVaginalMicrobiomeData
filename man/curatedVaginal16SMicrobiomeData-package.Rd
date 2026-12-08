@@ -4,7 +4,7 @@
 \name{curatedVaginal16SMicrobiomeData-package}
 \alias{curatedVaginal16SMicrobiomeData}
 \alias{curatedVaginal16SMicrobiomeData-package}
-\title{curatedVaginal16SMicrobiomeData: template for an ExperimentHub-backed data package}
+\title{curatedVaginal16SMicrobiomeData: curated vaginal 16S rRNA microbiome studies}
 \description{
 Start with \code{\link[=listResources]{listResources()}} and \code{\link[=exampleCounts]{exampleCounts()}}. Full resources are
 loaded with \code{\link[=getResource]{getResource()}} or \code{\link[=sampleCounts]{sampleCounts()}}; see \code{\link[=dataBackend]{dataBackend()}} for

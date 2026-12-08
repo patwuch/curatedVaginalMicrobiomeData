@@ -1,19 +1,21 @@
 Package: curatedVaginal16SMicrobiomeData
 Type: Package
-Title: Template for an ExperimentHub-backed Bioconductor data package
+Title: Curated and Harmonised Vaginal 16S rRNA Microbiome Studies
 Version: 0.99.0
 Authors@R:
     person("patwuch", email = "pwalfa1208@gmail.com",
-           role = c("aut", "cre"))
-Description: A template data package showing how to develop against data
-    in a local (e.g. OneDrive-synced) folder, publish the processed resources
-    on Zenodo, and later serve them through Bioconductor's ExperimentHub
-    without changing user-facing code. Ships a tiny example dataset for
-    examples and tests; full resources are downloaded on demand and cached.
+        role = c("aut", "cre"))
+Description: Vaginal microbiome 16S rRNA gene amplicon studies, curated to a
+    common schema for sample metadata and taxonomy, as Bioconductor objects.
+    Each study is built once and published on Zenodo; the package downloads
+    the published files on demand, verifies their checksums and caches them.
+    The same releases are available to QIIME 2 users through a companion
+    plugin. A tiny example dataset ships with the package for examples and
+    tests.
 License: Artistic-2.0
 Encoding: UTF-8
 Depends:
-    R (>= 4.3.0),
+    R (>= 4.7.0),
     SummarizedExperiment
 Imports:
     BiocFileCache,
@@ -27,10 +29,10 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
-biocViews: ExperimentData, ExperimentHub, ExpressionData,
+biocViews: ExperimentData, ExperimentHub, SequencingData, MicrobiomeData,
     ReproducibleResearch
 URL: https://github.com/patwuch/curatedVaginal16SMicrobiomeData
 BugReports: https://github.com/patwuch/curatedVaginal16SMicrobiomeData/issues
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

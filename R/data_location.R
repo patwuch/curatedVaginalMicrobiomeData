@@ -10,9 +10,11 @@
 #' Where does curatedVaginal16SMicrobiomeData get its data from?
 #'
 #' The data source is chosen in this order:
-#' 1. If a local data folder is set via `options(curatedVaginal16SMicrobiomeData.data_dir = ...)` or
-#'    the `CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR` environment variable, files are read from there.
-#' 2. Otherwise `getOption("curatedVaginal16SMicrobiomeData.backend", "url")` decides between
+#' 1. If a local data folder is set, files are read from there. Set it with
+#'    `options(curatedVaginal16SMicrobiomeData.data_dir = ...)` or the
+#'    `CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR` environment variable.
+#' 2. Otherwise the option `curatedVaginal16SMicrobiomeData.backend`
+#'    (default `"url"`) decides between
 #'    `"url"` (download from the location in `metadata.csv`, e.g. Zenodo, and
 #'    cache with BiocFileCache) and `"hub"` (Bioconductor ExperimentHub).
 #'
@@ -28,7 +30,10 @@ dataBackend <- function() {
 }
 
 .local_dir <- function() {
-    getOption("curatedVaginal16SMicrobiomeData.data_dir", Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", ""))
+    getOption(
+        "curatedVaginal16SMicrobiomeData.data_dir",
+        Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", "")
+    )
 }
 
 ## Fetch one resource (a one-row metadata data.frame) and return the R object.
@@ -44,8 +49,9 @@ dataBackend <- function() {
     path <- file.path(.local_dir(), basename(record$RDataPath))
     if (!file.exists(path))
         stop("'", basename(path), "' not found in local data folder '",
-             .local_dir(), "'. Run inst/scripts/make-data.R, or unset ",
-             "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR to download instead.", call. = FALSE)
+            .local_dir(), "'. Run inst/scripts/make-data.R, or unset ",
+            "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR to download instead.",
+            call. = FALSE)
     path
 }
 
@@ -53,10 +59,13 @@ dataBackend <- function() {
     url <- paste0(record$Location_Prefix, record$RDataPath)
     if (grepl("XXXXXXX", url, fixed = TRUE))
         stop("resource '", record$Title, "' is not published yet ",
-             "(placeholder URL in metadata.csv). Set CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR ",
-             "to a local copy of the data.", call. = FALSE)
+            "(placeholder URL in metadata.csv). Set ",
+            "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR ",
+            "to a local copy of the data.", call. = FALSE)
     bfc <- BiocFileCache::BiocFileCache(
-        cache = tools::R_user_dir("curatedVaginal16SMicrobiomeData", which = "cache"), ask = FALSE)
+        cache = tools::R_user_dir("curatedVaginal16SMicrobiomeData",
+            which = "cache"),
+        ask = FALSE)
     path <- BiocFileCache::bfcrpath(bfc, url)
     .check_md5(path, record)
     path
@@ -68,8 +77,8 @@ dataBackend <- function() {
         return(invisible(TRUE))
     if (!identical(unname(tools::md5sum(path)), expected))
         stop("checksum mismatch for '", record$Title, "'; the cached file ",
-             "may be corrupt. Remove it with BiocFileCache::bfcremove().",
-             call. = FALSE)
+            "may be corrupt. Remove it with BiocFileCache::bfcremove().",
+            call. = FALSE)
     invisible(TRUE)
 }
 
@@ -80,7 +89,7 @@ dataBackend <- function() {
         Rds      = readRDS(path),
         FilePath = path,
         stop("unsupported DispatchClass '", record$DispatchClass, "'",
-             call. = FALSE)
+            call. = FALSE)
     )
 }
 
@@ -89,10 +98,11 @@ dataBackend <- function() {
         !requireNamespace("AnnotationHub", quietly = TRUE))
         stop("install ExperimentHub to use the 'hub' backend", call. = FALSE)
     eh <- ExperimentHub::ExperimentHub()
-    hits <- AnnotationHub::query(eh, c("curatedVaginal16SMicrobiomeData", record$Title))
+    hits <- AnnotationHub::query(eh,
+        c("curatedVaginal16SMicrobiomeData", record$Title))
     hits <- hits[hits$title == record$Title]
     if (length(hits) != 1L)
         stop("resource '", record$Title, "' not found in ExperimentHub",
-             call. = FALSE)
+            call. = FALSE)
     hits[[1]]
 }

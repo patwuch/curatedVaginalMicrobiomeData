@@ -12,9 +12,11 @@ One of \code{"local"}, \code{"url"} or \code{"hub"}.
 \description{
 The data source is chosen in this order:
 \enumerate{
-\item If a local data folder is set via \code{options(curatedVaginal16SMicrobiomeData.data_dir = ...)} or
-the \code{CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR} environment variable, files are read from there.
-\item Otherwise \code{getOption("curatedVaginal16SMicrobiomeData.backend", "url")} decides between
+\item If a local data folder is set, files are read from there. Set it with
+\code{options(curatedVaginal16SMicrobiomeData.data_dir = ...)} or the
+\code{CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR} environment variable.
+\item Otherwise the option \code{curatedVaginal16SMicrobiomeData.backend}
+(default \code{"url"}) decides between
 \code{"url"} (download from the location in \code{metadata.csv}, e.g. Zenodo, and
 cache with BiocFileCache) and \code{"hub"} (Bioconductor ExperimentHub).
 }

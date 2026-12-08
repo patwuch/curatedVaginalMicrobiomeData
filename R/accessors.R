@@ -58,5 +58,5 @@ sampleCounts <- function(version = "v1") {
 #' table(se$condition)
 exampleCounts <- function() {
     readRDS(system.file("extdata", "example_small.rds",
-                        package = "curatedVaginal16SMicrobiomeData", mustWork = TRUE))
+        package = "curatedVaginal16SMicrobiomeData", mustWork = TRUE))
 }
