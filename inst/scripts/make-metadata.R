@@ -5,14 +5,14 @@
 ## column is used by this package to verify downloads (the Hub ignores it).
 ##
 ## Run after make-data.R, from the package root:
-##   CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
+##   CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
 ##   Rscript inst/scripts/make-metadata.R
 ##
 ## Before submitting to Bioconductor, validate with:
 ##   ExperimentHubData::makeExperimentHubMetadata(".", "metadata.csv")
 
-data_dir <- Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", "")
-if (!nzchar(data_dir)) stop("set CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR")
+data_dir <- Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR", "")
+if (!nzchar(data_dir)) stop("set CURATEDVAGINALMICROBIOMEDATA_DATA_DIR")
 
 ## Replace XXXXXXX with your Zenodo record id once it is published.
 ## (Rehearse on https://sandbox.zenodo.org first.)
@@ -31,7 +31,7 @@ meta <- data.frame(
     BiocVersion = "3.25",
     Genome = NA_character_,
     SourceType = c("CSV", "CSV"),
-    SourceUrl = "https://github.com/patwuch/curatedVaginal16SMicrobiomeData",
+    SourceUrl = "https://github.com/patwuch/curatedVaginalMicrobiomeData",
     SourceVersion = "v1",
     Species = "Homo sapiens",
     TaxonomyId = 9606,
@@ -42,7 +42,7 @@ meta <- data.frame(
     DispatchClass = c("Rds", "FilePath"),
     Location_Prefix = "https://zenodo.org/",
     RDataPath = paste0("records/", zenodo_record, "/files/", files),
-    Tags = "curatedVaginal16SMicrobiomeData:simulated:template",
+    Tags = "curatedVaginalMicrobiomeData:simulated:template",
     md5 = md5,
     stringsAsFactors = FALSE
 )

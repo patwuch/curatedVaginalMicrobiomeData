@@ -1,12 +1,12 @@
 ---
-title: "Using curatedVaginal16SMicrobiomeData"
+title: "Using curatedVaginalMicrobiomeData"
 author: "patwuch"
 date: "`r Sys.Date()`"
 output:
   BiocStyle::html_document:
     toc: true
 vignette: >
-  %\VignetteIndexEntry{Using curatedVaginal16SMicrobiomeData}
+  %\VignetteIndexEntry{Using curatedVaginalMicrobiomeData}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -17,7 +17,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 # Overview
 
-`curatedVaginal16SMicrobiomeData` provides processed datasets as standard
+`curatedVaginalMicrobiomeData` provides processed datasets as standard
 Bioconductor objects. The package itself is small: it holds documentation,
 a manifest of the available resources, and a tiny example. The full
 resources are downloaded the first time you ask for them and cached locally
@@ -28,13 +28,13 @@ after that.
 ```{r install, eval = FALSE}
 if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
-BiocManager::install("curatedVaginal16SMicrobiomeData")
+BiocManager::install("curatedVaginalMicrobiomeData")
 ```
 
 # What is available
 
 ```{r list}
-library(curatedVaginal16SMicrobiomeData)
+library(curatedVaginalMicrobiomeData)
 listResources()
 resourceMetadata()[, c("Title", "RDataClass", "Description")]
 ```
@@ -70,9 +70,9 @@ If you have a local copy of the resource files, point the package to them
 and nothing will be downloaded:
 
 ```{r local, eval = FALSE}
-options(curatedVaginal16SMicrobiomeData.data_dir = "~/path/to/processed")
+options(curatedVaginalMicrobiomeData.data_dir = "~/path/to/processed")
 # or, outside R:
-#   export CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR=~/path/to/processed
+#   export CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/path/to/processed
 ```
 
 # Reproducibility
@@ -82,7 +82,7 @@ an analysis that names a version keeps returning the same data. The scripts
 that create every resource are in the package:
 
 ```{r scripts}
-list.files(system.file("scripts", package = "curatedVaginal16SMicrobiomeData"))
+list.files(system.file("scripts", package = "curatedVaginalMicrobiomeData"))
 ```
 
 # Session info

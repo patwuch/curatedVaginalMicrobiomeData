@@ -1,4 +1,4 @@
-Package: curatedVaginal16SMicrobiomeData
+Package: curatedVaginalMicrobiomeData
 Type: Package
 Title: Curated and Harmonised Vaginal 16S rRNA Microbiome Studies
 Version: 0.99.0
@@ -31,8 +31,8 @@ Suggests:
 VignetteBuilder: knitr
 biocViews: ExperimentData, ExperimentHub, SequencingData, MicrobiomeData,
     ReproducibleResearch
-URL: https://github.com/patwuch/curatedVaginal16SMicrobiomeData
-BugReports: https://github.com/patwuch/curatedVaginal16SMicrobiomeData/issues
+URL: https://github.com/patwuch/curatedVaginalMicrobiomeData
+BugReports: https://github.com/patwuch/curatedVaginalMicrobiomeData/issues
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.2

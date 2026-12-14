@@ -24,7 +24,7 @@ decided by \code{\link[=dataBackend]{dataBackend()}}; the result is the same obj
 dir <- tempfile()
 dir.create(dir)
 saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-old <- options(curatedVaginal16SMicrobiomeData.data_dir = dir)
+old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
 se <- getResource("sampleCounts_v1")
 se
 options(old)

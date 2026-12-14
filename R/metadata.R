@@ -12,7 +12,7 @@
 #' md[, c("Title", "RDataClass", "RDataPath")]
 resourceMetadata <- function() {
     fl <- system.file("extdata", "metadata.csv",
-        package = "curatedVaginal16SMicrobiomeData", mustWork = TRUE)
+        package = "curatedVaginalMicrobiomeData", mustWork = TRUE)
     utils::read.csv(fl, stringsAsFactors = FALSE)
 }
 

@@ -1,4 +1,4 @@
 library(testthat)
-library(curatedVaginal16SMicrobiomeData)
+library(curatedVaginalMicrobiomeData)
 
-test_check("curatedVaginal16SMicrobiomeData")
+test_check("curatedVaginalMicrobiomeData")

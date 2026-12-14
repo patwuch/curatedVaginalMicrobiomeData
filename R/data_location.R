@@ -7,13 +7,13 @@
 ## Moving between phases changes configuration (or one default below),
 ## never the user-facing functions in accessors.R.
 
-#' Where does curatedVaginal16SMicrobiomeData get its data from?
+#' Where does curatedVaginalMicrobiomeData get its data from?
 #'
 #' The data source is chosen in this order:
 #' 1. If a local data folder is set, files are read from there. Set it with
-#'    `options(curatedVaginal16SMicrobiomeData.data_dir = ...)` or the
-#'    `CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR` environment variable.
-#' 2. Otherwise the option `curatedVaginal16SMicrobiomeData.backend`
+#'    `options(curatedVaginalMicrobiomeData.data_dir = ...)` or the
+#'    `CURATEDVAGINALMICROBIOMEDATA_DATA_DIR` environment variable.
+#' 2. Otherwise the option `curatedVaginalMicrobiomeData.backend`
 #'    (default `"url"`) decides between
 #'    `"url"` (download from the location in `metadata.csv`, e.g. Zenodo, and
 #'    cache with BiocFileCache) and `"hub"` (Bioconductor ExperimentHub).
@@ -25,14 +25,14 @@
 dataBackend <- function() {
     if (nzchar(.local_dir()))
         return("local")
-    backend <- getOption("curatedVaginal16SMicrobiomeData.backend", "url")
+    backend <- getOption("curatedVaginalMicrobiomeData.backend", "url")
     match.arg(backend, c("url", "hub"))
 }
 
 .local_dir <- function() {
     getOption(
-        "curatedVaginal16SMicrobiomeData.data_dir",
-        Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", "")
+        "curatedVaginalMicrobiomeData.data_dir",
+        Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR", "")
     )
 }
 
@@ -50,7 +50,7 @@ dataBackend <- function() {
     if (!file.exists(path))
         stop("'", basename(path), "' not found in local data folder '",
             .local_dir(), "'. Run inst/scripts/make-data.R, or unset ",
-            "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR to download instead.",
+            "CURATEDVAGINALMICROBIOMEDATA_DATA_DIR to download instead.",
             call. = FALSE)
     path
 }
@@ -60,10 +60,10 @@ dataBackend <- function() {
     if (grepl("XXXXXXX", url, fixed = TRUE))
         stop("resource '", record$Title, "' is not published yet ",
             "(placeholder URL in metadata.csv). Set ",
-            "CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR ",
+            "CURATEDVAGINALMICROBIOMEDATA_DATA_DIR ",
             "to a local copy of the data.", call. = FALSE)
     bfc <- BiocFileCache::BiocFileCache(
-        cache = tools::R_user_dir("curatedVaginal16SMicrobiomeData",
+        cache = tools::R_user_dir("curatedVaginalMicrobiomeData",
             which = "cache"),
         ask = FALSE)
     path <- BiocFileCache::bfcrpath(bfc, url)
@@ -99,7 +99,7 @@ dataBackend <- function() {
         stop("install ExperimentHub to use the 'hub' backend", call. = FALSE)
     eh <- ExperimentHub::ExperimentHub()
     hits <- AnnotationHub::query(eh,
-        c("curatedVaginal16SMicrobiomeData", record$Title))
+        c("curatedVaginalMicrobiomeData", record$Title))
     hits <- hits[hits$title == record$Title]
     if (length(hits) != 1L)
         stop("resource '", record$Title, "' not found in ExperimentHub",

@@ -3,13 +3,13 @@
 ## Bioconductor requires this script so the resources are reproducible.
 ## Run from the package root:
 ##
-##   CURATEDVAGINAL16SMICROBIOMEDATA_RAW_DIR=~/OneDrive/myproject/raw \
-##   CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
+##   CURATEDVAGINALMICROBIOMEDATA_RAW_DIR=~/OneDrive/myproject/raw \
+##   CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
 ##   Rscript inst/scripts/make-data.R
 ##
-## Inputs : raw files in CURATEDVAGINAL16SMICROBIOMEDATA_RAW_DIR (never committed to git).
+## Inputs : raw files in CURATEDVAGINALMICROBIOMEDATA_RAW_DIR (never committed to git).
 ##          If unset, toy raw data are simulated so the template runs.
-## Outputs: versioned resource files in CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR -- these are what
+## Outputs: versioned resource files in CURATEDVAGINALMICROBIOMEDATA_DATA_DIR -- these are what
 ##          you upload to Zenodo -- plus a tiny subset in inst/extdata/.
 ##
 ## Resource files are frozen once published on Zenodo. To change one, bump
@@ -17,10 +17,10 @@
 
 suppressPackageStartupMessages(library(SummarizedExperiment))
 
-raw_dir <- Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_RAW_DIR", "")
-out_dir <- Sys.getenv("CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR", "")
+raw_dir <- Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_RAW_DIR", "")
+out_dir <- Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR", "")
 if (!nzchar(out_dir))
-    stop("set CURATEDVAGINAL16SMICROBIOMEDATA_DATA_DIR to the folder for processed resources")
+    stop("set CURATEDVAGINALMICROBIOMEDATA_DATA_DIR to the folder for processed resources")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 ## ---- 1. read raw data ------------------------------------------------------
@@ -29,7 +29,7 @@ if (nzchar(raw_dir)) {
                                   row.names = 1, check.names = FALSE))
     samples <- read.csv(file.path(raw_dir, "samples.csv"), row.names = 1)
 } else {
-    message("CURATEDVAGINAL16SMICROBIOMEDATA_RAW_DIR not set: simulating toy raw data")
+    message("CURATEDVAGINALMICROBIOMEDATA_RAW_DIR not set: simulating toy raw data")
     set.seed(20261126)
     n_genes <- 2000; n_samples <- 24
     samples <- data.frame(
@@ -47,7 +47,7 @@ stopifnot(identical(colnames(counts), rownames(samples)))
 ## ---- 2. build standard Bioconductor objects -------------------------------
 se <- SummarizedExperiment(assays = list(counts = counts),
                            colData = S4Vectors::DataFrame(samples))
-metadata(se) <- list(source = "curatedVaginal16SMicrobiomeData make-data.R", version = "v1",
+metadata(se) <- list(source = "curatedVaginalMicrobiomeData make-data.R", version = "v1",
                      created = format(Sys.Date()))
 
 ## ---- 3. write versioned resources (upload these to Zenodo) ----------------

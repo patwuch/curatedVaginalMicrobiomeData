@@ -23,7 +23,7 @@ Convenience accessor for the counts resource. Downloads on first use
 dir <- tempfile()
 dir.create(dir)
 saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-old <- options(curatedVaginal16SMicrobiomeData.data_dir = dir)
+old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
 se <- sampleCounts()
 dim(se)
 options(old)

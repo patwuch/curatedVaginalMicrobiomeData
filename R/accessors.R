@@ -14,7 +14,7 @@
 #' dir <- tempfile()
 #' dir.create(dir)
 #' saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-#' old <- options(curatedVaginal16SMicrobiomeData.data_dir = dir)
+#' old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
 #' se <- getResource("sampleCounts_v1")
 #' se
 #' options(old)
@@ -37,7 +37,7 @@ getResource <- function(title) {
 #' dir <- tempfile()
 #' dir.create(dir)
 #' saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-#' old <- options(curatedVaginal16SMicrobiomeData.data_dir = dir)
+#' old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
 #' se <- sampleCounts()
 #' dim(se)
 #' options(old)
@@ -58,5 +58,5 @@ sampleCounts <- function(version = "v1") {
 #' table(se$condition)
 exampleCounts <- function() {
     readRDS(system.file("extdata", "example_small.rds",
-        package = "curatedVaginal16SMicrobiomeData", mustWork = TRUE))
+        package = "curatedVaginalMicrobiomeData", mustWork = TRUE))
 }
