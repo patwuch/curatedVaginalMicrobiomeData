@@ -1,4 +1,4 @@
-#' curatedVaginalMicrobiomeData: curated vaginal 16S rRNA microbiome studies
+#' curatedVaginalMicrobiomeData: curated vaginal microbiome studies
 #'
 #' Start with [listResources()] and [exampleCounts()]. Full resources are
 #' loaded with [getResource()] or [sampleCounts()]; see [dataBackend()] for
