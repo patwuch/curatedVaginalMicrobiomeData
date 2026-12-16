@@ -121,7 +121,7 @@ To use another release's catalogue, set its path or URL:
 
 ```{r other-catalogue, eval = FALSE}
 options(curatedVaginalMicrobiomeData.catalogue =
-    "https://zenodo.org/records/<id>/files/catalogue.tsv")
+    "https://zenodo.org/api/records/<id>/files/catalogue.tsv/content")
 ```
 
 # Reproducibility
