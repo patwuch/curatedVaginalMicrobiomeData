@@ -1,62 +1,57 @@
-#' Load a data resource
+#' Load one study
 #'
-#' Returns the R object for one resource listed in [listResources()]. Where
-#' the file comes from (local folder, Zenodo download, or ExperimentHub) is
-#' decided by [dataBackend()]; the result is the same object in every case.
+#' Returns one study as a `TreeSummarizedExperiment`: ASV counts in the
+#' `counts` assay, taxonomy and per-ASV annotations in `rowData()`, harmonised
+#' sample metadata in `colData()`, and the study's registry entry, schema
+#' version and provenance in `metadata()$curatedVaginalMicrobiomeData`.
 #'
-#' @param title Exact resource title, see [listResources()].
-#' @return The stored object, e.g. a `SummarizedExperiment`, or a file path
-#'   for resources with `DispatchClass` `"FilePath"`.
+#' The file is downloaded on first use and cached afterwards; its MD5 is
+#' checked against the [catalogue()] every time. See [dataBackend()] for
+#' where files come from.
+#'
+#' @param study A study ID from [listStudies()].
+#' @return A `TreeSummarizedExperiment`.
 #' @export
 #' @examples
-#' ## Offline demo: serve the bundled example from a temporary local folder.
-#' ## With real data, just call getResource("sampleCounts_v1").
+#' ## Offline: serve the bundled example from a local folder.
+#' ## With network access, just call getStudy("synthetic_example").
+#' files <- catalogue()
+#' row <- files[files$study_id == "synthetic_example" &
+#'     files$prong == "treese", ]
 #' dir <- tempfile()
 #' dir.create(dir)
-#' saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
+#' file.copy(system.file("extdata", "synthetic_example_tse.rds",
+#'     package = "curatedVaginalMicrobiomeData"), file.path(dir, row$file_name))
 #' old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
-#' se <- getResource("sampleCounts_v1")
-#' se
+#' tse <- getStudy("synthetic_example")
+#' tse
 #' options(old)
-getResource <- function(title) {
-    .fetch(.record(title))
+getStudy <- function(study) {
+    path <- .fetch_file(.catalogue_row(study, "treese", "tse"))
+    .read_tse(path)
 }
 
-#' Simulated counts (full resource)
+#' Small example study (no download)
 #'
-#' Convenience accessor for the counts resource. Downloads on first use
-#' (unless a local data folder is set) and is cached afterwards.
+#' The synthetic test study `synthetic_example` (30 ASVs, 12 samples), shipped
+#' inside the package for examples, tests and offline exploration. It is made
+#' up and has the same structure as real studies returned by [getStudy()].
 #'
-#' @param version Resource version, e.g. `"v1"`. Old versions stay available
-#'   so analyses remain reproducible.
-#' @return A `SummarizedExperiment` with a `counts` assay and sample
-#'   annotation in `colData()`.
+#' @return A `TreeSummarizedExperiment`.
 #' @export
 #' @examples
-#' ## Offline demo using a temporary local folder; see getResource().
-#' dir <- tempfile()
-#' dir.create(dir)
-#' saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-#' old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
-#' se <- sampleCounts()
-#' dim(se)
-#' options(old)
-sampleCounts <- function(version = "v1") {
-    getResource(paste0("sampleCounts_", version))
-}
-
-#' Tiny example dataset (no download)
-#'
-#' A 20-gene by 6-sample subset of [sampleCounts()], shipped inside the
-#' package for examples, tests and quick exploration offline.
-#'
-#' @return A `SummarizedExperiment`.
-#' @export
-#' @examples
-#' se <- exampleCounts()
-#' se
-#' table(se$condition)
-exampleCounts <- function() {
-    readRDS(system.file("extdata", "example_small.rds",
+#' tse <- exampleStudy()
+#' tse
+#' table(SummarizedExperiment::rowData(tse)$deepest_rank)
+exampleStudy <- function() {
+    .read_tse(system.file("extdata", "synthetic_example_tse.rds",
         package = "curatedVaginalMicrobiomeData", mustWork = TRUE))
+}
+
+.read_tse <- function(path) {
+    x <- readRDS(path)
+    if (!methods::is(x, "TreeSummarizedExperiment"))
+        stop("'", basename(path), "' is not a TreeSummarizedExperiment",
+            call. = FALSE)
+    x
 }

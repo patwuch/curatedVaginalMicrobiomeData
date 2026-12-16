@@ -55,54 +55,49 @@ Rules:
 
 ```
 R/
-  data_location.R   # the ONLY code that knows where data live (local / url / hub)
-  accessors.R       # user-facing: getResource(), sampleCounts(), exampleCounts()
-  metadata.R        # reads the manifest
+  catalogue.R       # the ONLY code that reads the catalogue: catalogue(), listStudies()
+  data_location.R   # the ONLY code that knows where files live (local / url / hub)
+  accessors.R       # user-facing: getStudy(), exampleStudy()
+  merge.R           # mergeStudies(): name-level merge by full lineage
 inst/
-  extdata/metadata.csv      # Hub-style manifest, one row per resource (+ md5)
-  extdata/example_small.rds # tiny subset for examples/tests (< 1 MB)
-  scripts/make-data.R       # raw -> processed resources (reproducibility)
-  scripts/make-metadata.R   # writes metadata.csv with checksums
+  extdata/catalogue.tsv              # catalogue of the release this version points to
+  extdata/synthetic_example_tse.rds  # synthetic study for examples/tests (9 KB)
+  scripts/make-data.R                # where the resources come from (build repository)
+  scripts/make-metadata.R            # ExperimentHub metadata, later
 vignettes/  tests/  .github/workflows/
 ```
 
-Data files (`*.rds`, `*.h5`, `data-raw/`, ...) are git-ignored, except the
-tiny example.
+Data files are not committed, apart from the synthetic example.
 
-## The three phases
+## Where files come from
 
-| Phase | Data source | How to switch |
+The catalogue (one row per published file: study, prong, URL, MD5, access) is
+written by the build repository at each data release. The package looks every
+file up there.
+
+| Source | When | How |
 |---|---|---|
-| 1. Develop | local folder, e.g. OneDrive | `export CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed` |
-| 2. Zenodo | download + cache (BiocFileCache), md5-checked | set the record id in `make-metadata.R`, re-run it; unset `CURATEDVAGINALMICROBIOMEDATA_DATA_DIR` |
-| 3. ExperimentHub | Bioconductor Hub | after acceptance: `options(curatedVaginalMicrobiomeData.backend = "hub")`, then make `"hub"` the default in `dataBackend()` and move ExperimentHub to Imports |
+| Zenodo download, MD5-checked, cached with BiocFileCache | default | nothing to set |
+| Local folder holding the files under their catalogue names | before a release is published | `options(curatedVaginalMicrobiomeData.data_dir = ...)` or `CURATEDVAGINALMICROBIOMEDATA_DATA_DIR` |
+| Another catalogue (newer release, sandbox test release) | testing a release | `options(curatedVaginalMicrobiomeData.catalogue = <path or URL>)` or `CURATEDVAGINALMICROBIOMEDATA_CATALOGUE` |
+| ExperimentHub | after Bioconductor acceptance, if the data move there | not available yet |
 
-## Workflow
+The bundled catalogue currently points to the synthetic test release
+`0.0.2-test` on the Zenodo sandbox. Replace it with the first real release's
+catalogue (see `inst/scripts/make-data.R`).
+
+## Tests
 
 ```sh
-# 1. build resources from raw data (both folders stay out of git)
-CURATEDVAGINALMICROBIOMEDATA_RAW_DIR=~/OneDrive/myproject/raw \
-CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
-Rscript inst/scripts/make-data.R
-
-# 2. write the manifest with checksums
-CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/OneDrive/myproject/processed \
-Rscript inst/scripts/make-metadata.R
-
-# 3. check the package
-R CMD build . && R CMD check curatedVaginalMicrobiomeData_*.tar.gz
+Rscript -e 'testthat::test_local()'          # offline
+CURATEDVAGINALMICROBIOMEDATA_TEST_ZENODO=true \
+  Rscript -e 'testthat::test_local()'        # + download and merge from Zenodo
 ```
 
-Then:
-
-1. Rehearse the upload on <https://sandbox.zenodo.org>.
-2. Publish the files in `processed/` on Zenodo (license, e.g. CC-BY 4.0).
-   Files are frozen after publication; changes mean a new version (`_v2`).
-3. Put the record id in `make-metadata.R`, re-run it, commit.
-4. Validate: `ExperimentHubData::makeExperimentHubMetadata(".", "metadata.csv")`
-   and run `BiocCheck::BiocCheck()`.
-5. Email hubs@bioconductor.org with the Zenodo location, then submit at
-   <https://github.com/Bioconductor/Contributions>.
+The Zenodo tests fetch both synthetic studies through the bundled catalogue
+and check the merge against the numbers in the build repository's
+`fixtures/synthetic_cross_sectional/README.md`. They are skipped unless the variable
+is set, so CRAN and Bioconductor builders never run them.
 
 ## Install (development)
 

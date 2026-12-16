@@ -13,8 +13,8 @@ processed/
 *.fastq*
 *.zip
 *.tar.gz
-# ...except the tiny in-package example
-!inst/extdata/example_small.rds
+# ...except the synthetic in-package example
+!inst/extdata/synthetic_example_tse.rds
 
 # --- R / build artefacts --------------------------------------------------
 .Rproj.user/

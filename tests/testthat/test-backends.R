@@ -1,37 +1,51 @@
-test_that("example data load without network", {
-    se <- exampleCounts()
-    expect_s4_class(se, "SummarizedExperiment")
-    expect_equal(dim(se), c(20L, 6L))
+test_that("the example study loads without network", {
+    tse <- exampleStudy()
+    expect_s4_class(tse, "TreeSummarizedExperiment")
+    expect_equal(dim(tse), c(30L, 12L))
+    expect_true(all(c("genus", "species", "deepest_rank") %in%
+        colnames(SummarizedExperiment::rowData(tse))))
+    expect_identical(S4Vectors::metadata(tse)$curatedVaginalMicrobiomeData$
+        study_id, "synthetic_example")
 })
 
-test_that("local backend reads from the data folder", {
-    dir <- new_tempdir()
-    saveRDS(exampleCounts(), file.path(dir, "sampleCounts_v1.rds"))
-    writeLines("sample\tcondition", file.path(dir, "sampleAnnotation_v1.tsv"))
-    old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
+test_that("the local backend reads catalogue file names from the folder", {
+    old <- options(curatedVaginalMicrobiomeData.data_dir = example_data_dir())
     on.exit(options(old), add = TRUE)
-
     expect_equal(dataBackend(), "local")
-    expect_s4_class(sampleCounts(), "SummarizedExperiment")
-    expect_true(file.exists(getResource("sampleAnnotation_v1")))
+    expect_equal(dim(getStudy("synthetic_example")), c(30L, 12L))
 })
 
-test_that("missing local file gives an actionable error", {
+test_that("a missing local file gives an actionable error", {
     old <- options(curatedVaginalMicrobiomeData.data_dir = new_tempdir())
     on.exit(options(old), add = TRUE)
-    expect_error(sampleCounts(), "not found in local data folder")
+    expect_error(getStudy("synthetic_example"),
+        "not found in local data folder")
 })
 
-test_that("unpublished resources fail clearly on the url backend", {
-    old <- options(curatedVaginalMicrobiomeData.data_dir = "", curatedVaginalMicrobiomeData.backend = "url")
+test_that("a local file with the wrong MD5 is refused", {
+    dir <- new_tempdir()
+    writeLines("not the study", file.path(dir, example_row()$file_name))
+    old <- options(curatedVaginalMicrobiomeData.data_dir = dir)
     on.exit(options(old), add = TRUE)
-    old_env <- Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR")
-    Sys.setenv(CURATEDVAGINALMICROBIOMEDATA_DATA_DIR = "")
-    on.exit(Sys.setenv(CURATEDVAGINALMICROBIOMEDATA_DATA_DIR = old_env), add = TRUE)
-    skip_if_not(grepl("XXXXXXX", .record("sampleCounts_v1")$RDataPath))
-    expect_error(sampleCounts(), "not published yet")
+    expect_error(getStudy("synthetic_example"), "checksum mismatch")
 })
 
-test_that("unknown titles list the alternatives", {
-    expect_error(getResource("nope"), "Available: sampleCounts_v1")
+test_that("restricted files are not downloaded", {
+    cat <- catalogue()
+    cat$access[cat$study_id == "synthetic_example"] <- "restricted"
+    cat$url[cat$study_id == "synthetic_example"] <- ""
+    cat$request_url <- "https://example.org/request"
+    old <- options(curatedVaginalMicrobiomeData.catalogue =
+        write_catalogue(cat), curatedVaginalMicrobiomeData.data_dir = "",
+        curatedVaginalMicrobiomeData.backend = "url")
+    on.exit(options(old), add = TRUE)
+    expect_error(getStudy("synthetic_example"),
+        "restricted access.*example.org/request")
+})
+
+test_that("the hub backend says it is not available yet", {
+    old <- options(curatedVaginalMicrobiomeData.data_dir = "",
+        curatedVaginalMicrobiomeData.backend = "hub")
+    on.exit(options(old), add = TRUE)
+    expect_error(getStudy("synthetic_example"), "not available yet")
 })

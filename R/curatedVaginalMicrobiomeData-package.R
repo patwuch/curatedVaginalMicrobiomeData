@@ -1,9 +1,10 @@
 #' curatedVaginalMicrobiomeData: curated vaginal microbiome studies
 #'
-#' Start with [listResources()] and [exampleCounts()]. Full resources are
-#' loaded with [getResource()] or [sampleCounts()]; see [dataBackend()] for
-#' where data comes from.
+#' Start with [listStudies()] and [exampleStudy()]. Load one study with
+#' [getStudy()] and combine several with [mergeStudies()]. [catalogue()]
+#' lists every published file; [dataBackend()] says where files come from.
 #'
 #' @keywords internal
 #' @importFrom SummarizedExperiment SummarizedExperiment
+#' @importFrom TreeSummarizedExperiment TreeSummarizedExperiment
 "_PACKAGE"

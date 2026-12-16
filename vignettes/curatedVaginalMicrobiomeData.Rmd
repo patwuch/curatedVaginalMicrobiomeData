@@ -17,11 +17,15 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 
 # Overview
 
-`curatedVaginalMicrobiomeData` provides processed datasets as standard
-Bioconductor objects. The package itself is small: it holds documentation,
-a manifest of the available resources, and a tiny example. The full
-resources are downloaded the first time you ask for them and cached locally
-after that.
+`curatedVaginalMicrobiomeData` gives vaginal microbiome studies (currently
+16S rRNA gene amplicon studies) curated to one schema for sample metadata and
+taxonomy, as `TreeSummarizedExperiment` objects. Each study is built once
+and published on Zenodo. The package holds a catalogue of the published
+files; it downloads a study the first time you ask for it, checks its MD5
+checksum, and caches it.
+
+The studies listed in this development version are **synthetic test
+studies**: made-up data with the structure of real ones.
 
 # Installation
 
@@ -35,29 +39,68 @@ BiocManager::install("curatedVaginalMicrobiomeData")
 
 ```{r list}
 library(curatedVaginalMicrobiomeData)
-listResources()
-resourceMetadata()[, c("Title", "RDataClass", "Description")]
+listStudies()
 ```
 
-# A quick look without downloading
+`catalogue()` lists every published file, including the QIIME 2 artefacts
+of the same release:
 
-`exampleCounts()` returns a small subset that ships with the package, which
-is enough to explore the structure of the data.
+```{r catalogue}
+files <- catalogue()
+files[, c("study_id", "prong", "content", "file_name")]
+```
+
+# A first look without downloading
+
+`exampleStudy()` returns the synthetic study `synthetic_example`, which ships
+with the package:
 
 ```{r example}
-se <- exampleCounts()
-se
-colData(se)
-assay(se, "counts")[1:5, ]
+tse <- exampleStudy()
+tse
 ```
 
-# Loading the full data
+Counts are in the `counts` assay, taxonomy in `rowData()`, and harmonised
+sample metadata in `colData()`:
+
+```{r structure}
+rowData(tse)[1:3, c("genus", "species", "deepest_rank")]
+table(rowData(tse)$deepest_rank)
+colData(tse)[1:3, c("study_id", "subject_id", "valencia_cst")]
+```
+
+The study's registry entry, schema version and provenance travel with it:
+
+```{r provenance}
+md <- metadata(tse)$curatedVaginalMicrobiomeData
+md$study_id
+md$data_release
+md$schema_version
+```
+
+# Loading and merging studies
 
 ```{r full, eval = FALSE}
-se <- sampleCounts()            # latest documented version, "v1"
-se <- sampleCounts("v1")        # pin a version for reproducibility
-tsv <- getResource("sampleAnnotation_v1")   # returns a local file path
-read.delim(tsv)
+tse <- getStudy("synthetic_cross_sectional")
+merged <- mergeStudies(c("synthetic_example", "synthetic_cross_sectional"),
+    rank = "genus")
+```
+
+ASVs cannot be matched across studies sequenced with different amplicon
+windows, so `mergeStudies()` collapses each study to one rank and joins them
+on the full lineage. Every sample keeps its read total; a taxon a study lacks
+has 0 reads there; sample metadata columns a study lacks are `NA`. The same
+name under two lineages (for example a genus placed in different families)
+stays as two rows. Here the example study is merged with a relabelled copy
+of itself, which works offline:
+
+```{r merge}
+copy <- tse
+colnames(copy) <- paste0(colnames(copy), "_copy")
+merged <- mergeStudies(list(example = tse, copy = copy), rank = "genus")
+merged
+head(rowData(merged)[, c("genus", "in_example", "in_copy")])
+metadata(merged)$curatedVaginalMicrobiomeData$merge$caveat
 ```
 
 # Where the data come from
@@ -66,24 +109,27 @@ read.delim(tsv)
 dataBackend()
 ```
 
-If you have a local copy of the resource files, point the package to them
-and nothing will be downloaded:
+Files are downloaded from the URLs in the catalogue. To use files you
+already have (for example while a release is being prepared), point the
+package to a folder holding them under their catalogue names:
 
 ```{r local, eval = FALSE}
-options(curatedVaginalMicrobiomeData.data_dir = "~/path/to/processed")
-# or, outside R:
-#   export CURATEDVAGINALMICROBIOMEDATA_DATA_DIR=~/path/to/processed
+options(curatedVaginalMicrobiomeData.data_dir = "~/path/to/files")
+```
+
+To use another release's catalogue, set its path or URL:
+
+```{r other-catalogue, eval = FALSE}
+options(curatedVaginalMicrobiomeData.catalogue =
+    "https://zenodo.org/records/<id>/files/catalogue.tsv")
 ```
 
 # Reproducibility
 
-Resources are versioned (`_v1`, `_v2`, ...). Old versions stay available, so
-an analysis that names a version keeps returning the same data. The scripts
-that create every resource are in the package:
-
-```{r scripts}
-list.files(system.file("scripts", package = "curatedVaginalMicrobiomeData"))
-```
+Each data release has its own catalogue, and published files never change:
+a new release is a new version of the Zenodo record. The catalogue, the
+study's `metadata()` and the merge's `metadata()` record the data release
+and schema version, so an analysis can state exactly which data it used.
 
 # Session info
 

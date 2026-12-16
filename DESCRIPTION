@@ -8,10 +8,11 @@ Authors@R:
 Description: Vaginal microbiome studies (currently 16S rRNA gene
     amplicon studies), curated to a common schema for sample metadata and taxonomy, as Bioconductor objects.
     Each study is built once and published on Zenodo; the package downloads
-    the published files on demand, verifies their checksums and caches them.
+    the published files on demand, verifies their checksums and caches them,
+    and can merge studies by taxon name.
     The same releases are available to QIIME 2 users through a companion
-    plugin. A tiny example dataset ships with the package for examples and
-    tests.
+    plugin. A small synthetic example study ships with the package for
+    examples and tests.
 License: Artistic-2.0
 Encoding: UTF-8
 Depends:
@@ -19,11 +20,13 @@ Depends:
     SummarizedExperiment
 Imports:
     BiocFileCache,
+    methods,
+    S4Vectors,
+    stats,
     tools,
+    TreeSummarizedExperiment,
     utils
 Suggests:
-    ExperimentHub,
-    AnnotationHub,
     BiocStyle,
     knitr,
     rmarkdown,

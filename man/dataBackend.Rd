@@ -2,7 +2,7 @@
 % Please edit documentation in R/data_location.R
 \name{dataBackend}
 \alias{dataBackend}
-\title{Where does curatedVaginalMicrobiomeData get its data from?}
+\title{Where does curatedVaginalMicrobiomeData get its files from?}
 \usage{
 dataBackend()
 }
@@ -10,16 +10,20 @@ dataBackend()
 One of \code{"local"}, \code{"url"} or \code{"hub"}.
 }
 \description{
-The data source is chosen in this order:
+The source is chosen in this order:
 \enumerate{
-\item If a local data folder is set, files are read from there. Set it with
+\item If a local data folder is set, files are read from there, under the
+names in the catalogue's \code{file_name} column. Set it with
 \code{options(curatedVaginalMicrobiomeData.data_dir = ...)} or the
 \code{CURATEDVAGINALMICROBIOMEDATA_DATA_DIR} environment variable.
-\item Otherwise the option \code{curatedVaginalMicrobiomeData.backend}
-(default \code{"url"}) decides between
-\code{"url"} (download from the location in \code{metadata.csv}, e.g. Zenodo, and
-cache with BiocFileCache) and \code{"hub"} (Bioconductor ExperimentHub).
+\item Otherwise the option \code{curatedVaginalMicrobiomeData.backend} decides
+between \code{"url"} (the default: download from the URL in the
+\code{\link[=catalogue]{catalogue()}}, check its MD5 and cache it with BiocFileCache) and
+\code{"hub"} (Bioconductor ExperimentHub, once the data are there).
 }
+}
+\details{
+Downloads are cached in \code{tools::R_user_dir("curatedVaginalMicrobiomeData", "cache")}, or in \code{options(curatedVaginalMicrobiomeData.cache_dir = ...)}.
 }
 \examples{
 dataBackend()

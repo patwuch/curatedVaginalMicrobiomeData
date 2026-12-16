@@ -1,22 +1,26 @@
-## The ONLY place in the package that knows where the data lives.
+## The ONLY place in the package that knows where files live.
 ##
-## Phase 1 (now):   "local" - a folder on disk, e.g. your OneDrive-synced folder
-## Phase 2 (later): "url"   - files on Zenodo, downloaded once and cached
-## Phase 3 (final): "hub"   - Bioconductor ExperimentHub
+## "local": a folder holding the published files under their catalogue names
+## "url":   download from the catalogue URL (Zenodo), verify the MD5, cache
+## "hub":   Bioconductor ExperimentHub (not available yet)
 ##
-## Moving between phases changes configuration (or one default below),
-## never the user-facing functions in accessors.R.
+## Switching between them is configuration, never a change to the user-facing
+## functions.
 
-#' Where does curatedVaginalMicrobiomeData get its data from?
+#' Where does curatedVaginalMicrobiomeData get its files from?
 #'
-#' The data source is chosen in this order:
-#' 1. If a local data folder is set, files are read from there. Set it with
+#' The source is chosen in this order:
+#' 1. If a local data folder is set, files are read from there, under the
+#'    names in the catalogue's `file_name` column. Set it with
 #'    `options(curatedVaginalMicrobiomeData.data_dir = ...)` or the
 #'    `CURATEDVAGINALMICROBIOMEDATA_DATA_DIR` environment variable.
-#' 2. Otherwise the option `curatedVaginalMicrobiomeData.backend`
-#'    (default `"url"`) decides between
-#'    `"url"` (download from the location in `metadata.csv`, e.g. Zenodo, and
-#'    cache with BiocFileCache) and `"hub"` (Bioconductor ExperimentHub).
+#' 2. Otherwise the option `curatedVaginalMicrobiomeData.backend` decides
+#'    between `"url"` (the default: download from the URL in the
+#'    [catalogue()], check its MD5 and cache it with BiocFileCache) and
+#'    `"hub"` (Bioconductor ExperimentHub, once the data are there).
+#'
+#' Downloads are cached in `tools::R_user_dir("curatedVaginalMicrobiomeData",
+#' "cache")`, or in `options(curatedVaginalMicrobiomeData.cache_dir = ...)`.
 #'
 #' @return One of `"local"`, `"url"` or `"hub"`.
 #' @export
@@ -30,79 +34,59 @@ dataBackend <- function() {
 }
 
 .local_dir <- function() {
-    getOption(
-        "curatedVaginalMicrobiomeData.data_dir",
-        Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR", "")
-    )
+    getOption("curatedVaginalMicrobiomeData.data_dir",
+        Sys.getenv("CURATEDVAGINALMICROBIOMEDATA_DATA_DIR", ""))
 }
 
-## Fetch one resource (a one-row metadata data.frame) and return the R object.
-.fetch <- function(record) {
+.cache_dir <- function() {
+    getOption("curatedVaginalMicrobiomeData.cache_dir",
+        tools::R_user_dir("curatedVaginalMicrobiomeData", which = "cache"))
+}
+
+## Local path of the file in one catalogue row, fetching it if needed.
+.fetch_file <- function(row) {
     switch(dataBackend(),
-        local = .load_file(.local_path(record), record),
-        url   = .load_file(.cached_download(record), record),
-        hub   = .from_hub(record)
+        local = .local_path(row),
+        url   = .download_row(row),
+        hub   = stop("the 'hub' backend is not available yet; use ",
+            "options(curatedVaginalMicrobiomeData.backend = \"url\")",
+            call. = FALSE)
     )
 }
 
-.local_path <- function(record) {
-    path <- file.path(.local_dir(), basename(record$RDataPath))
+.local_path <- function(row) {
+    path <- file.path(.local_dir(), row$file_name)
     if (!file.exists(path))
-        stop("'", basename(path), "' not found in local data folder '",
-            .local_dir(), "'. Run inst/scripts/make-data.R, or unset ",
-            "CURATEDVAGINALMICROBIOMEDATA_DATA_DIR to download instead.",
-            call. = FALSE)
+        stop("'", row$file_name, "' not found in local data folder '",
+            .local_dir(), "'. Unset CURATEDVAGINALMICROBIOMEDATA_DATA_DIR ",
+            "to download it instead.", call. = FALSE)
+    .check_md5(path, row)
     path
 }
 
-.cached_download <- function(record) {
-    url <- paste0(record$Location_Prefix, record$RDataPath)
-    if (grepl("XXXXXXX", url, fixed = TRUE))
-        stop("resource '", record$Title, "' is not published yet ",
-            "(placeholder URL in metadata.csv). Set ",
-            "CURATEDVAGINALMICROBIOMEDATA_DATA_DIR ",
-            "to a local copy of the data.", call. = FALSE)
-    bfc <- BiocFileCache::BiocFileCache(
-        cache = tools::R_user_dir("curatedVaginalMicrobiomeData",
-            which = "cache"),
-        ask = FALSE)
-    path <- BiocFileCache::bfcrpath(bfc, url)
-    .check_md5(path, record)
+.download_row <- function(row) {
+    if (!identical(row$access, "open") || !nzchar(row$url)) {
+        req <- if (!is.null(row$request_url) && nzchar(row$request_url))
+            paste0(" Request access at ", row$request_url, ".") else ""
+        stop("'", row$file_name, "' has ", row$access, " access and cannot ",
+            "be downloaded directly.", req, call. = FALSE)
+    }
+    path <- .cached_download(row$url)
+    .check_md5(path, row)
     path
 }
 
-.check_md5 <- function(path, record) {
-    expected <- record$md5
-    if (is.null(expected) || is.na(expected) || !nzchar(expected))
+.cached_download <- function(url) {
+    bfc <- BiocFileCache::BiocFileCache(cache = .cache_dir(), ask = FALSE)
+    unname(BiocFileCache::bfcrpath(bfc, url))
+}
+
+.check_md5 <- function(path, row) {
+    if (!nzchar(row$md5))
         return(invisible(TRUE))
-    if (!identical(unname(tools::md5sum(path)), expected))
-        stop("checksum mismatch for '", record$Title, "'; the cached file ",
-            "may be corrupt. Remove it with BiocFileCache::bfcremove().",
-            call. = FALSE)
+    if (!identical(unname(tools::md5sum(path)), row$md5))
+        stop("checksum mismatch for '", row$file_name, "' (", path, "). ",
+            "If it was downloaded, remove it from the cache with ",
+            "BiocFileCache::bfcremove() and try again.", call. = FALSE)
     invisible(TRUE)
-}
-
-## Mirrors ExperimentHub's DispatchClass so behaviour is identical across
-## phases: "Rds" -> readRDS(), "FilePath" -> return the local path.
-.load_file <- function(path, record) {
-    switch(record$DispatchClass,
-        Rds      = readRDS(path),
-        FilePath = path,
-        stop("unsupported DispatchClass '", record$DispatchClass, "'",
-            call. = FALSE)
-    )
-}
-
-.from_hub <- function(record) {
-    if (!requireNamespace("ExperimentHub", quietly = TRUE) ||
-        !requireNamespace("AnnotationHub", quietly = TRUE))
-        stop("install ExperimentHub to use the 'hub' backend", call. = FALSE)
-    eh <- ExperimentHub::ExperimentHub()
-    hits <- AnnotationHub::query(eh,
-        c("curatedVaginalMicrobiomeData", record$Title))
-    hits <- hits[hits$title == record$Title]
-    if (length(hits) != 1L)
-        stop("resource '", record$Title, "' not found in ExperimentHub",
-            call. = FALSE)
-    hits[[1]]
 }

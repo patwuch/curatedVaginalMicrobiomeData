@@ -6,9 +6,9 @@
 \alias{curatedVaginalMicrobiomeData-package}
 \title{curatedVaginalMicrobiomeData: curated vaginal microbiome studies}
 \description{
-Start with \code{\link[=listResources]{listResources()}} and \code{\link[=exampleCounts]{exampleCounts()}}. Full resources are
-loaded with \code{\link[=getResource]{getResource()}} or \code{\link[=sampleCounts]{sampleCounts()}}; see \code{\link[=dataBackend]{dataBackend()}} for
-where data comes from.
+Start with \code{\link[=listStudies]{listStudies()}} and \code{\link[=exampleStudy]{exampleStudy()}}. Load one study with
+\code{\link[=getStudy]{getStudy()}} and combine several with \code{\link[=mergeStudies]{mergeStudies()}}. \code{\link[=catalogue]{catalogue()}}
+lists every published file; \code{\link[=dataBackend]{dataBackend()}} says where files come from.
 }
 \seealso{
 Useful links:
