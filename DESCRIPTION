@@ -15,7 +15,7 @@ Description: Vaginal microbiome studies (currently 16S rRNA gene
 License: Artistic-2.0
 Encoding: UTF-8
 Depends:
-    R (>= 4.7.0),
+    R (>= 4.5.0),
     SummarizedExperiment
 Imports:
     BiocFileCache,
