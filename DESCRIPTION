@@ -2,10 +2,14 @@ Package: curatedVaginalMicrobiomeData
 Type: Package
 Title: Curated and Harmonised Vaginal Microbiome Studies
 Version: 0.99.0
-Authors@R:
+Authors@R: c(
     person("Patrick", "Wu", email = "pwalfa1208@gmail.com",
         role = c("aut", "cre"),
-        comment = c(ORCID = "0009-0005-6571-0577"))
+        comment = c(ORCID = "0009-0005-6571-0577")),
+    person("Philippe", "Hauchamps", role = "aut",
+        comment = c(ORCID = "0000-0003-2865-1852")),
+    person("Laura", "Symul", role = "aut",
+        comment = c(ORCID = "0000-0001-9286-0590")))
 Description: Vaginal microbiome studies (currently 16S rRNA gene
     amplicon studies), curated to a common schema for sample metadata and taxonomy, as Bioconductor objects.
     Each study is built once and published on Zenodo; the package downloads

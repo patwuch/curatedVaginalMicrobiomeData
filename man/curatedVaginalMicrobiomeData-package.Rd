@@ -24,6 +24,8 @@ Useful links:
 Authors:
 \itemize{
   \item Patrick Wu \email{pwalfa1208@gmail.com} (\href{https://orcid.org/0009-0005-6571-0577}{ORCID})
+  \item Philippe Hauchamps (\href{https://orcid.org/0000-0003-2865-1852}{ORCID})
+  \item Laura Symul (\href{https://orcid.org/0000-0001-9286-0590}{ORCID})
 }
 
 }
