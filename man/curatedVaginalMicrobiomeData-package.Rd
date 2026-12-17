@@ -19,11 +19,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: patwuch \email{pwalfa1208@gmail.com} (\href{https://orcid.org/0009-0005-6571-0577}{ORCID})
+\strong{Maintainer}: Patrick Wu \email{pwalfa1208@gmail.com} (\href{https://orcid.org/0009-0005-6571-0577}{ORCID})
 
 Authors:
 \itemize{
-  \item patwuch \email{pwalfa1208@gmail.com} (\href{https://orcid.org/0009-0005-6571-0577}{ORCID})
+  \item Patrick Wu \email{pwalfa1208@gmail.com} (\href{https://orcid.org/0009-0005-6571-0577}{ORCID})
 }
 
 }

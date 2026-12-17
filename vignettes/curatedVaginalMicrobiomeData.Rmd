@@ -1,6 +1,6 @@
 ---
 title: "Using curatedVaginalMicrobiomeData"
-author: "patwuch"
+author: "Patrick Wu"
 date: "`r Sys.Date()`"
 output:
   BiocStyle::html_document:

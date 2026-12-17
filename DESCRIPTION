@@ -3,7 +3,7 @@ Type: Package
 Title: Curated and Harmonised Vaginal Microbiome Studies
 Version: 0.99.0
 Authors@R:
-    person("patwuch", email = "pwalfa1208@gmail.com",
+    person("Patrick", "Wu", email = "pwalfa1208@gmail.com",
         role = c("aut", "cre"),
         comment = c(ORCID = "0009-0005-6571-0577"))
 Description: Vaginal microbiome studies (currently 16S rRNA gene
