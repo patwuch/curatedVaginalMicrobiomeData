@@ -10,7 +10,7 @@ users call**.
 
 ## Project structure: three repositories
 
-<!-- Keep this section identical in curatedVaginalMicrobiomeData-data, curatedVaginalMicrobiomeData and q2-curated-vaginal-microbiome-data. -->
+<!-- Keep this section identical in SCVM-01-data-package, curatedVaginalMicrobiomeData and q2-curated-vaginal-microbiome-data. -->
 
 curatedVaginalMicrobiomeData is split across three repositories. Data are built in one place and
 published once. Both clients download the same release, so R and QIIME 2
@@ -18,7 +18,7 @@ users get the same studies, IDs and columns.
 
 | repo | role | contains | released to |
 |---|---|---|---|
-| `curatedVaginalMicrobiomeData-data` (private for now) | **Build**: the only place data are made | registry (`studies.tsv`) and schema (dictionaries, `schema_version`); ingest and validation of study deliveries; TreeSE and `.qza` builds; TreeSE ↔ QIIME 2 consistency test; Zenodo upload; catalogue | Zenodo (data records + catalogue) |
+| `lasyorg/SCVM-01-data-package` (private) | **Build**: the only place data are made | registries (`registry/registry.tsv` real studies, `fixtures/registry.tsv` synthetic) and schema (dictionaries, `schema_version`); ingest and validation of study deliveries; TreeSE and `.qza` builds; TreeSE ↔ QIIME 2 consistency test; Zenodo upload; catalogue | Zenodo (data records + catalogue) |
 | `curatedVaginalMicrobiomeData` (public) | **R client**: Bioconductor package | find, download, cache and checksum published TreeSEs; filter and merge studies; vignettes | Bioconductor (later ExperimentHub) |
 | `q2-curated-vaginal-microbiome-data` (private for now) | **QIIME 2 client**: plugin | the same, as QIIME 2 actions returning artifacts | GitHub + QIIME 2 Library |
 
@@ -26,7 +26,7 @@ users get the same studies, IDs and columns.
 study deliveries (reads bundle + metadata TSV)
         │
         ▼
-curatedVaginalMicrobiomeData-data
+SCVM-01-data-package
   validate → normalise (schema) → build TreeSE + .qza → consistency test
         │
         ▼
@@ -38,16 +38,16 @@ Zenodo: TreeSE .rds, .qza + metadata TSV, sidecar YAML, catalogue
 
 Rules:
 
-- **The schema lives only in `curatedVaginalMicrobiomeData-data`** (`registry/schema/`). Column
+- **The schema lives only in `SCVM-01-data-package`** (`registry/schema/`). Column
   names, types, missing values and feature IDs are fixed at build time. The
   clients never rename, recompute or convert; they read what was published.
 - **The clients build nothing.** They depend on the published catalogue and
-  Zenodo records, not on `curatedVaginalMicrobiomeData-data` code. No repo imports another.
+  Zenodo records, not on `SCVM-01-data-package` code. No repo imports another.
 - **The link between repos is the catalogue**, which names each published file
   with its DOI, URL, MD5, `data_release` and `schema_version`. A client works
   with any catalogue whose `catalogue_format_version` it supports.
 - **Versions are independent**: data release, schema, catalogue format, R
-  package and plugin (see `curatedVaginalMicrobiomeData-data/docs/conventions.md` §2).
+  package and plugin (see `SCVM-01-data-package/docs/conventions.md` §2).
 - **No data in git**: no study data or raw reads are committed to any of the
   three repos, apart from tiny synthetic test fixtures.
 
