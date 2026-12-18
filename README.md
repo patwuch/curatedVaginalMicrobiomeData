@@ -83,7 +83,7 @@ file up there.
 | ExperimentHub | after Bioconductor acceptance, if the data move there | not available yet |
 
 The bundled catalogue currently points to the synthetic test release
-`0.0.2-test` on the Zenodo sandbox. Replace it with the first real release's
+`0.0.3-test` on the Zenodo sandbox. Replace it with the first real release's
 catalogue (see `inst/scripts/make-data.R`).
 
 ## Tests

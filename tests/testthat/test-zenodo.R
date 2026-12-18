@@ -53,8 +53,11 @@ test_that("two published studies merge as documented", {
             rd$in_synthetic_cross_sectional), 13L)
         ## Megasphaera under two families stays as two rows
         expect_equal(sum(rd$genus %in% "Megasphaera"), 2L)
-        ## columns only one study has are NA for the other
-        expect_true(all(is.na(m$site[m$study_id == "synthetic_example"])))
+        ## both studies deliver the same columns; values a study did not
+        ## collect are NA (synthetic_cross_sectional: no Nugent score)
+        expect_identical(sort(names(SummarizedExperiment::colData(tses[[1]]))),
+            sort(names(SummarizedExperiment::colData(tses[[2]]))))
+        expect_false(anyNA(m$site))
         expect_true(all(is.na(
             m$nugent_score[m$study_id == "synthetic_cross_sectional"])))
     })
